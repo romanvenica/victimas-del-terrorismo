@@ -941,9 +941,9 @@ function encuadreGeneralCel(extra){
   aplicarVZ();
   // la leyenda de los períodos se lee siempre del mismo tamaño y entra en la pantalla
   const kl=Math.min(1/vz,1.1);
-  lien.querySelectorAll(".pleyenda text").forEach(function(t){
-    const x=+t.dataset.x, y=+t.dataset.y;
-    t.setAttribute("transform","translate("+x+" "+y+") scale("+kl+") translate("+(-x)+" "+(-y)+")");
+  lien.querySelectorAll(".pleyenda .pl").forEach(function(t){
+    const x=+t.dataset.x, y=+t.dataset.y, k=kl*(+t.dataset.k||1);
+    t.setAttribute("transform","translate("+x+" "+y+") scale("+k+") translate("+(-x)+" "+(-y)+")");
   });
   plot.scrollLeft=Math.max(0, (a+b)/2*vz - plot.clientWidth/2);
   plot.scrollTop=plot.scrollHeight;
@@ -1319,12 +1319,32 @@ function drawPlot(items){
     const ini=centerX[years[0]]-colWY[years[0]]/2, ult=years[years.length-1];
     const finDibujo=centerX[ult]+colWY[ult]/2;
     const tramos=[[(ini+golpeX)/2,"middle","Democracia"],[(golpeX+Math.min(fin,finDibujo))/2,"middle","Proceso"]];
-    if(finX!==null) tramos.push([finX+14,"start","Democracia"]);
+    if(finX!==null) tramos.push([finX+9,"start","Democracia"]);
+    // cada nombre con su loguito a la izquierda: la bandera en democracia, la estrella en el Proceso
+    const medir=document.createElement("canvas").getContext("2d");
+    medir.font='700 12px Inter, "Helvetica Neue", Arial, sans-serif';
+    const ICONO_PERIODO={
+      "Democracia":{w:18,h:12,svg:'<rect width="18" height="12" rx="1.5" fill="#74acdf"/><rect y="4" width="18" height="4" fill="#fff"/><circle cx="9" cy="6" r="1.4" fill="#f6b40e"/>'},
+      "Proceso":{w:14,h:14,svg:'<path transform="scale(.7)" d="M10 1.5L12.4 7.3L18.6 7.6L13.8 11.5L15.4 17.6L10 14.2L4.6 17.6L6.2 11.5L1.4 7.6L7.6 7.3Z" fill="#e8c45a"/>'}
+    };
     tramos.forEach(function(p){
+      const ic=ICONO_PERIODO[p[2]], sep=7;
+      const anchoTxt=medir.measureText(p[2].toUpperCase()).width + p[2].length*1.68;
+      const total=ic.w+sep+anchoTxt;
+      const x0 = p[1]==="middle" ? p[0]-total/2 : p[0];
+      const g=document.createElementNS(NS,"g"); g.setAttribute("class","pl");
+      g.dataset.x=p[0]; g.dataset.y=yl;
+      const ico=document.createElementNS(NS,"g");
+      ico.setAttribute("transform","translate("+x0+" "+(yl-4.4-ic.h/2)+")");
+      ico.innerHTML=ic.svg; g.appendChild(ico);
       const t=document.createElementNS(NS,"text");
-      t.setAttribute("x",p[0]); t.setAttribute("y",yl); t.setAttribute("text-anchor",p[1]);
-      t.dataset.x=p[0]; t.dataset.y=yl;
-      t.textContent=p[2]; ley.appendChild(t);
+      t.setAttribute("x",x0+ic.w+sep); t.setAttribute("y",yl); t.setAttribute("text-anchor","start");
+      t.textContent=p[2]; g.appendChild(t);
+      // si no entra antes del borde derecho, se achica lo justo
+      const sc = x0+total > W+12 ? Math.max(.65,(W+12-x0)/total) : 1;
+      g.dataset.k=sc;
+      if(sc<1) g.setAttribute("transform","translate("+x0+" "+yl+") scale("+sc+") translate("+(-x0)+" "+(-yl)+")");
+      ley.appendChild(g);
     });
     svg.appendChild(ley);
   }
@@ -2380,7 +2400,7 @@ function openHecho(h, dejarPanel){
 }
 
 // sube de número en cada cambio: si el navegador muestra uno viejo, quedó cacheado
-const VERSION="v1.94";
+const VERSION="v1.95";
 console.log("%cVíctimas del terrorismo · "+VERSION,
             "font-size:14px;font-weight:bold;color:#e8e0d4;background:#241d16;padding:3px 8px;border-radius:3px");
 
