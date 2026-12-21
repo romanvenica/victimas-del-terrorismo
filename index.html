@@ -209,12 +209,8 @@
   .card .nm{font-family:var(--serif);font-size:23px;line-height:1.2;margin:0}
   /* en la ficha de un atentado el tipo es el título y la organización va debajo */
   #lienzoHechos{position:absolute;z-index:3;pointer-events:none;display:none}
-  /* los fondos de democracia y Proceso llegan hasta los bordes del recuadro */
+  /* los nombres de los períodos pueden asomar apenas por el borde del dibujo */
   #plot svg{overflow:visible}
-  /* fondos de los dos períodos alrededor del golpe del '76 */
-  .periodos .pdemo{fill:rgba(130,200,245,.11)}
-  .periodos .pproc{fill:rgba(120,205,130,.10)}
-  .pcorte{stroke:#e8e0d4;stroke-width:1.2;stroke-dasharray:3 4;opacity:.7;pointer-events:none}
   .pleyenda text{fill:#c9bda9;font-family:var(--sans);font-size:12px;font-weight:700;
     letter-spacing:.14em;text-transform:uppercase}
   .card .htipotit{font-family:var(--serif);font-size:25px;line-height:1.2;margin:0 0 4px}
@@ -1300,19 +1296,10 @@ function drawPlot(items){
   base.setAttribute("stroke","#2e2822");
   g.appendChild(base); svg.appendChild(g);
 
-  // fondos: democracia antes del 24 de marzo del '76 y Proceso después (la línea
-  // pasa por adentro de la columna del '76)
+  // períodos: democracia hasta el 24 de marzo del '76, Proceso hasta el 10 de
+  // diciembre del '83 y democracia de nuevo. Solo los nombres, debajo de los años
   if(golpeX!==null){
-    // todo el fondo, de punta a punta: celeste en democracia, verde en el Proceso
     const fin = finX!==null ? finX : W+4000;
-    const fondos=document.createElementNS(NS,"g"); fondos.setAttribute("class","periodos");
-    [[-4000,golpeX,"pdemo"],[golpeX,fin,"pproc"],[fin,W+4000,"pdemo"]].forEach(function(p){
-      const r=document.createElementNS(NS,"rect");
-      r.setAttribute("class",p[2]); r.setAttribute("x",p[0]); r.setAttribute("y",-4000);
-      r.setAttribute("width",Math.max(0,p[1]-p[0])); r.setAttribute("height",H+8000);
-      fondos.appendChild(r);
-    });
-    svg.insertBefore(fondos, svg.firstChild);
     // debajo de los años, cada nombre en el medio de su tramo
     const ley=document.createElementNS(NS,"g"); ley.setAttribute("class","pleyenda");
     const yl=axisY+(golpeAbajo?54:42);
@@ -1455,13 +1442,6 @@ function drawPlot(items){
   });
 
   golpeXActual=golpeX;
-  [golpeX,finX].forEach(function(x){
-    if(x===null) return;
-    const l=document.createElementNS(NS,"line");
-    l.setAttribute("class","pcorte"); l.setAttribute("x1",x); l.setAttribute("x2",x);
-    l.setAttribute("y1",-4000); l.setAttribute("y2",H+4000);   // de arriba hasta abajo de todo
-    svg.appendChild(l);
-  });
 
   if(isMobile){
     // en celular el dibujo queda congelado dentro de un lienzo y el zoom solo lo estira
@@ -2400,7 +2380,7 @@ function openHecho(h, dejarPanel){
 }
 
 // sube de número en cada cambio: si el navegador muestra uno viejo, quedó cacheado
-const VERSION="v1.95";
+const VERSION="v1.96";
 console.log("%cVíctimas del terrorismo · "+VERSION,
             "font-size:14px;font-weight:bold;color:#e8e0d4;background:#241d16;padding:3px 8px;border-radius:3px");
 
