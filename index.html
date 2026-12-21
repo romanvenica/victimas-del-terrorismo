@@ -1307,7 +1307,8 @@ function drawPlot(items){
     const ini=centerX[years[0]]-colWY[years[0]]/2, ult=years[years.length-1];
     const finDibujo=centerX[ult]+colWY[ult]/2;
     const tramos=[[(ini+golpeX)/2,"middle","Democracia"],[(golpeX+Math.min(fin,finDibujo))/2,"middle","Proceso"]];
-    if(finX!==null) tramos.push([finX+9,"start","Democracia"]);
+    // el último tramo (desde el '83) va centrado en el espacio libre entre la barrita y el borde
+    if(finX!==null) tramos.push([(finX+Math.max(finDibujo,W-8))/2,"centro-tramo","Democracia"]);
     // cada nombre con su loguito a la izquierda: la bandera en democracia, la estrella en el Proceso
     const medir=document.createElement("canvas").getContext("2d");
     medir.font='700 12px Inter, "Helvetica Neue", Arial, sans-serif';
@@ -1319,7 +1320,9 @@ function drawPlot(items){
       const ic=ICONO_PERIODO[p[2]], sep=7;
       const anchoTxt=medir.measureText(p[2].toUpperCase()).width + p[2].length*1.68;
       const total=ic.w+sep+anchoTxt;
-      const x0 = p[1]==="middle" ? p[0]-total/2 : p[0];
+      let x0 = p[1]==="start" ? p[0] : p[0]-total/2;
+      // centrado en su tramo, pero nunca encima de la barrita del '83
+      if(p[1]==="centro-tramo") x0=Math.max(x0, finX+10);
       const g=document.createElementNS(NS,"g"); g.setAttribute("class","pl");
       g.dataset.x=p[0]; g.dataset.y=yl;
       const ico=document.createElementNS(NS,"g");
@@ -1329,7 +1332,7 @@ function drawPlot(items){
       t.setAttribute("x",x0+ic.w+sep); t.setAttribute("y",yl); t.setAttribute("text-anchor","start");
       t.textContent=p[2]; g.appendChild(t);
       // si no entra antes del borde derecho, se achica lo justo
-      const sc = x0+total > W+12 ? Math.max(.65,(W+12-x0)/total) : 1;
+      const sc = x0+total > W-10 ? Math.max(.65,(W-10-x0)/total) : 1;
       g.dataset.k=sc;
       if(sc<1) g.setAttribute("transform","translate("+x0+" "+yl+") scale("+sc+") translate("+(-x0)+" "+(-yl)+")");
       ley.appendChild(g);
@@ -2389,7 +2392,7 @@ function openHecho(h, dejarPanel){
 }
 
 // sube de número en cada cambio: si el navegador muestra uno viejo, quedó cacheado
-const VERSION="v1.97";
+const VERSION="v1.98";
 console.log("%cVíctimas del terrorismo · "+VERSION,
             "font-size:14px;font-weight:bold;color:#e8e0d4;background:#241d16;padding:3px 8px;border-radius:3px");
 
