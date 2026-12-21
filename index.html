@@ -211,6 +211,7 @@
   #lienzoHechos{position:absolute;z-index:3;pointer-events:none;display:none}
   /* los nombres de los períodos pueden asomar apenas por el borde del dibujo */
   #plot svg{overflow:visible}
+  .pleyenda .psep{stroke:#8a7e6d;stroke-width:1.5;stroke-linecap:round}
   .pleyenda text{fill:#c9bda9;font-family:var(--sans);font-size:12px;font-weight:700;
     letter-spacing:.14em;text-transform:uppercase}
   .card .htipotit{font-family:var(--serif);font-size:25px;line-height:1.2;margin:0 0 4px}
@@ -1333,6 +1334,14 @@ function drawPlot(items){
       if(sc<1) g.setAttribute("transform","translate("+x0+" "+yl+") scale("+sc+") translate("+(-x0)+" "+(-yl)+")");
       ley.appendChild(g);
     });
+    // barritas cortas entre los nombres: en el golpe y en la vuelta de la democracia
+    [golpeX,finX].forEach(function(x){
+      if(x===null) return;
+      const l=document.createElementNS(NS,"line");
+      l.setAttribute("class","psep"); l.setAttribute("x1",x); l.setAttribute("x2",x);
+      l.setAttribute("y1",yl-15); l.setAttribute("y2",yl+5);
+      ley.appendChild(l);
+    });
     svg.appendChild(ley);
   }
 
@@ -2380,7 +2389,7 @@ function openHecho(h, dejarPanel){
 }
 
 // sube de número en cada cambio: si el navegador muestra uno viejo, quedó cacheado
-const VERSION="v1.96";
+const VERSION="v1.97";
 console.log("%cVíctimas del terrorismo · "+VERSION,
             "font-size:14px;font-weight:bold;color:#e8e0d4;background:#241d16;padding:3px 8px;border-radius:3px");
 
